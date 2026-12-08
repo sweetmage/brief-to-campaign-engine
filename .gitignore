@@ -1,0 +1,14 @@
+# secrets
+.env
+
+# run output (finished picks go in gallery/ on purpose)
+output/
+runs/
+
+# python
+__pycache__/
+.venv/
+
+# os
+.DS_Store
+Thumbs.db
