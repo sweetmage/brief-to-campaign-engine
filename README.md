@@ -2,7 +2,9 @@
 
 Type a short creative brief. Get back on-brand campaign images, social sizes and listing copy, checked against written brand rules, with a human approval step before anything is final.
 
-I'm Avery Ember Day, a brand and visual designer (B.S. Graphic Information Technology, Arizona State University). I'm building this to answer a question I keep running into with generative AI: how do you get output that's actually on brand, repeatably, without a designer redoing everything by hand? The test brand is BubbleComet, my own sticker and apparel shop, so the brand rules are real rather than invented for the demo.
+I'm Avery Ember Day, a brand and visual designer (B.S. Graphic Information Technology, Arizona State University). I'm building this to answer a question I keep running into with generative AI: how do you get output that's actually on brand, repeatably, without a designer redoing everything by hand? The test brand is BubbleComet, my own sticker shop, so the brand rules are real rather than invented for the demo.
+
+That brand comes with a hard constraint, and it's the point of the project: every BubbleComet character is hand drawn in Procreate, and every listing says so. So the AI never draws the characters. It builds the scenes, layouts and copy around my untouched art, and a self-check rejects any image where a character was changed. See [rule zero](brand/BRAND_RULES.md#rule-zero-the-characters-are-hand-drawn).
 
 > **Status:** in progress. The sections marked *planned* describe what the engine will do. Results go in only after the test runs are done.
 
@@ -11,7 +13,7 @@ I'm Avery Ember Day, a brand and visual designer (B.S. Graphic Information Techn
 ```mermaid
 flowchart LR
   A[Brief in<br/>n8n form] --> B[Art direction<br/>Claude API, JSON]
-  B --> C[Generate<br/>ComfyUI or Firefly]
+  B --> C[Generate scene<br/>ComfyUI + hand-drawn art]
   C --> D[Self-check<br/>Claude vision vs brand rules]
   D -- fails --> C
   D -- passes --> E[Human approval<br/>n8n Wait node]
@@ -20,9 +22,9 @@ flowchart LR
 
 1. **Brief in.** A form asks for the product, audience, mood and platform.
 2. **Art direction.** Claude turns the brief into structured direction (palette, image prompts, copy angles) as JSON, using the brand rules in [`brand/`](brand/).
-3. **Generate.** Images are made in the brand style from reference images.
-4. **Self-check.** Claude vision scores each image against the brand rules. Images that fail are regenerated.
-5. **Human approval.** I pick, reject or request edits. Keepers get finished by hand in Photoshop.
+3. **Generate.** ComfyUI makes scenes and backgrounds in the brand style, and my hand-drawn character art is placed in untouched.
+4. **Self-check.** Claude vision scores each image against the brand rules, including whether the character still matches its source file. Images that fail are regenerated.
+5. **Human approval.** I pick, reject or request edits. Keepers get finished by hand.
 6. **Deliver.** Social sizes, a listing title, tags and description, a contact sheet, and a cost log for the run.
 
 ## Stack
@@ -31,9 +33,12 @@ flowchart LR
 |---|---|
 | Orchestration | n8n (self-hosted) |
 | Art direction and self-check | Claude API |
-| Image generation | ComfyUI, Adobe Firefly |
-| Finishing | Adobe Photoshop |
-| Resizing and helpers | Python (Pillow) |
+| Image generation | ComfyUI, running locally (free, on an RTX 4060) |
+| Character art | Procreate (hand drawn) |
+| Finishing | Procreate, Krita |
+| Compositing, resizing and helpers | Python (Pillow) |
+
+Everything except the Claude API is free to run.
 
 ## Repo layout
 
@@ -48,8 +53,9 @@ docs/        notes: tool comparison, decisions, what went wrong
 
 ## Roadmap
 
-- [ ] Brand rules and reference set
-- [ ] ComfyUI vs Firefly comparison on the same brief
+- [x] Brand rules
+- [ ] Reference set (15–20 images)
+- [ ] Two ComfyUI models compared on the same brief
 - [ ] On-brand image set with a prompt library and before/after pairs
 - [ ] Brief form and Claude art direction (steps 1–2)
 - [ ] Generation, self-check, approval and delivery (steps 3–6)
@@ -70,7 +76,7 @@ docs/        notes: tool comparison, decisions, what went wrong
 
 ## Run it yourself
 
-*Planned.* Setup steps once the workflow is stable. You'll need n8n, a Claude API key (copy `.env.example` to `.env`), and ComfyUI or Firefly access.
+*Planned.* Setup steps once the workflow is stable. You'll need n8n, a Claude API key (copy `.env.example` to `.env`), and ComfyUI.
 
 ## About
 
